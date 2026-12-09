@@ -90,10 +90,15 @@ export default function CricketPage() {
             match.status?.toLowerCase() === activeTab.toLowerCase()
         );
 
+  const liveMatches = matches.filter(
+    (match) => match.status?.toLowerCase() === "live"
+  );
+
   return (
-    <main className="min-h-screen bg-slate-950 p-6 text-white">
+    <main className="min-h-screen bg-slate-950 p-4 text-white sm:p-6">
       <div className="mx-auto max-w-6xl">
 
+        {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-3xl font-black text-blue-400">
@@ -113,54 +118,69 @@ export default function CricketPage() {
           </button>
         </div>
 
+        {/* Live Cricket Player */}
+        <section className="mt-8 rounded-2xl border border-red-900 bg-slate-900 p-4 sm:p-6">
+          <div className="flex items-center gap-2">
+            <span className="h-3 w-3 animate-pulse rounded-full bg-red-500"></span>
+            <h2 className="text-xl font-bold text-red-400">
+              LIVE CRICKET STREAMING
+            </h2>
+          </div>
+
+          <div className="mt-5 overflow-hidden rounded-xl border border-slate-700 bg-black">
+            <iframe
+              src="https://yonotv.pages.dev/home?src=https://yonotv.pages.dev/LINK?id=QF"
+              title="WatchNepal Live Cricket"
+              className="aspect-video w-full"
+              allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+              allowFullScreen
+            />
+          </div>
+
+          <p className="mt-3 text-center text-xs text-slate-400">
+            Live stream provided by the authorized streaming source.
+          </p>
+        </section>
+
+        {/* Live Match Information */}
         <section className="mt-8 rounded-2xl border border-red-900 bg-slate-900 p-6">
           <h2 className="text-xl font-bold text-red-400">
-            🔴 Live Cricket
+            🔴 Live Match Information
           </h2>
 
           <div className="mt-4">
-            {matches.filter(
-              (match) => match.status?.toLowerCase() === "live"
-            ).length > 0 ? (
-              matches
-                .filter(
-                  (match) => match.status?.toLowerCase() === "live"
-                )
-                .map((match) => (
-                  <div
-                    key={match.id}
-                    className="mt-3 rounded-xl bg-slate-800 p-5"
-                  >
-                    <p className="text-2xl font-black">
-                      {match.team1} vs {match.team2}
-                    </p>
+            {liveMatches.length > 0 ? (
+              liveMatches.map((match) => (
+                <div
+                  key={match.id}
+                  className="mt-3 rounded-xl bg-slate-800 p-5"
+                >
+                  <p className="text-2xl font-black">
+                    {match.team1} vs {match.team2}
+                  </p>
 
-                    <p className="mt-2 text-slate-300">
-                      {match.tournament}
-                    </p>
+                  <p className="mt-2 text-slate-300">
+                    {match.tournament}
+                  </p>
 
-                    <p className="mt-1 text-sm text-slate-400">
-                      {match.venue}
-                    </p>
+                  <p className="mt-1 text-sm text-slate-400">
+                    {match.venue}
+                  </p>
 
-                    <p className="mt-3 font-bold text-red-400">
-                      ● LIVE
-                    </p>
-
-                    <p className="mt-3 text-sm text-slate-400">
-                      Official live streaming will be available when an
-                      authorized broadcast source is connected.
-                    </p>
-                  </div>
-                ))
+                  <p className="mt-3 font-bold text-red-400">
+                    ● LIVE
+                  </p>
+                </div>
+              ))
             ) : (
               <p className="mt-3 text-slate-400">
-                No live match right now.
+                No live match information available right now.
               </p>
             )}
           </div>
         </section>
 
+        {/* Match Filters */}
         <div className="mt-8 flex flex-wrap gap-3">
           {["All", "Upcoming", "Live", "Completed"].map((tab) => (
             <button
@@ -177,6 +197,7 @@ export default function CricketPage() {
           ))}
         </div>
 
+        {/* Match Listing */}
         <section className="mt-8">
           <h2 className="mb-5 text-2xl font-bold">
             {activeTab === "All" ? "All Matches" : `${activeTab} Matches`}
@@ -255,11 +276,12 @@ export default function CricketPage() {
           )}
         </section>
 
+        {/* Back to Dashboard */}
         <a
           href="/dashboard"
           className="mt-10 inline-block rounded-lg bg-blue-600 px-5 py-3 font-bold"
         >
-          ← Back to Dashboard
+         ← Back to Dashboard
         </a>
 
       </div>
