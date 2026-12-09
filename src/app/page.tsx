@@ -32,13 +32,13 @@ export default function Home() {
       {/* Navigation */}
       <nav className="sticky top-0 z-50 border-b border-blue-100 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
-          <a href="#" className="text-2xl font-black tracking-tight text-blue-700">
+          <a href="/" className="text-2xl font-black tracking-tight text-blue-700">
             Watch<span className="text-slate-900">Nepal</span>
             <span className="text-blue-600">.</span>
           </a>
 
           <div className="hidden items-center gap-8 text-sm font-medium md:flex">
-            <a href="#" className="text-blue-700">Home</a>
+            <a href="/" className="text-blue-700">Home</a>
             <a href="#live" className="hover:text-blue-700">Live Cricket</a>
             <a href="#movies" className="hover:text-blue-700">Movies</a>
             <a href="#plans" className="hover:text-blue-700">Plans</a>
@@ -145,10 +145,10 @@ export default function Home() {
                 Authorized live broadcasts will appear here.
               </p>
               <a
-                href="#plans"
+                href="/cricket"
                 className="mt-5 inline-block rounded-full bg-white px-6 py-3 text-sm font-bold text-blue-900"
               >
-                View Packages →
+                Watch Cricket →
               </a>
             </div>
           </div>
@@ -215,7 +215,6 @@ export default function Home() {
 
         <div className="mx-auto mt-10 grid max-w-4xl gap-6 md:grid-cols-3">
           {[
-           
             { name: "Monthly", price: "50", period: "30 days" },
           ].map((plan) => (
             <div
@@ -228,7 +227,7 @@ export default function Home() {
               </p>
               <p className="mt-2 text-sm text-slate-500">{plan.period}</p>
               <a
-                href="#"
+                href="/subscribe"
                 className="mt-7 block rounded-full bg-blue-700 px-5 py-3 font-bold text-white hover:bg-blue-800"
               >
                 Select Plan
@@ -236,9 +235,9 @@ export default function Home() {
             </div>
           ))}
         </div>
+
         <p className="mt-5 text-center text-xs text-slate-400">
-          Sample prices for the initial design. Payment integration will be
-          added later.
+          Submit your payment details for admin verification.
         </p>
       </section>
 
