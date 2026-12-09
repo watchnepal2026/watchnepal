@@ -13,6 +13,7 @@ type Match = {
   venue: string | null;
   match_date: string | null;
   status: string;
+  stream_url: string | null;
 };
 
 export default function AdminCricketPage() {
@@ -25,6 +26,7 @@ export default function AdminCricketPage() {
   const [venue, setVenue] = useState("");
   const [matchDate, setMatchDate] = useState("");
   const [status, setStatus] = useState("Upcoming");
+  const [streamUrl, setStreamUrl] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -32,7 +34,9 @@ export default function AdminCricketPage() {
 
   useEffect(() => {
     async function checkAdmin() {
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
 
       if (!user) {
         router.replace("/auth");
@@ -77,6 +81,7 @@ export default function AdminCricketPage() {
     setVenue("");
     setMatchDate("");
     setStatus("Upcoming");
+    setStreamUrl("");
     setEditingId(null);
   }
 
@@ -86,6 +91,8 @@ export default function AdminCricketPage() {
     setTeam2(match.team2);
     setTournament(match.tournament || "");
     setVenue(match.venue || "");
+    setStreamUrl(match.stream_url || "");
+
     setMatchDate(
       match.match_date
         ? new Date(
@@ -96,6 +103,7 @@ export default function AdminCricketPage() {
             .slice(0, 16)
         : ""
     );
+
     setStatus(match.status || "Upcoming");
     setMessage("");
 
@@ -116,6 +124,7 @@ export default function AdminCricketPage() {
         ? new Date(matchDate).toISOString()
         : null,
       status,
+      stream_url: streamUrl.trim() || null,
     };
 
     const { error } = editingId
@@ -168,7 +177,7 @@ export default function AdminCricketPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-950 p-6 text-white">
+    <main className="min-h-screen bg-slate-950 p-4 text-white sm:p-6">
       <div className="mx-auto max-w-6xl">
 
         <h1 className="text-3xl font-black text-blue-400">
@@ -234,6 +243,24 @@ export default function AdminCricketPage() {
             <option value="Completed">Completed</option>
           </select>
 
+          <div>
+            <label className="mb-2 block font-semibold text-green-400">
+              📺 Live Streaming URL
+            </label>
+
+            <input
+              type="url"
+              value={streamUrl}
+              onChange={(e) => setStreamUrl(e.target.value)}
+              placeholder="Paste authorized streaming URL here"
+              className="w-full rounded-lg border border-green-700 bg-slate-700 p-3"
+            />
+
+            <p className="mt-2 text-xs text-slate-400">
+              Enter the authorized streaming page or embed URL for this match.
+            </p>
+          </div>
+
           <div className="flex flex-wrap gap-3">
             <button
               type="submit"
@@ -264,7 +291,9 @@ export default function AdminCricketPage() {
         </form>
 
         <section className="mt-10">
-          <h2 className="mb-5 text-2xl font-bold">All Matches</h2>
+          <h2 className="mb-5 text-2xl font-bold">
+            All Matches
+          </h2>
 
           <div className="grid gap-4 md:grid-cols-2">
             {matches.map((match) => (
@@ -291,6 +320,12 @@ export default function AdminCricketPage() {
                 </p>
 
                 <p className="mt-2">{match.status}</p>
+
+                <p className="mt-3 break-all text-sm text-green-400">
+                  {match.stream_url
+                    ? `Streaming URL: ${match.stream_url}`
+                    : "No streaming URL added"}
+                </p>
 
                 <div className="mt-4 flex gap-3">
                   <button

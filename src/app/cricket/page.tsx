@@ -13,6 +13,7 @@ type Match = {
   venue: string | null;
   match_date: string | null;
   status: string;
+  stream_url: string | null;
 };
 
 export default function CricketPage() {
@@ -72,7 +73,7 @@ export default function CricketPage() {
     if (matchError) {
       setError(matchError.message);
     } else {
-      setMatches(data || []);
+      setMatches((data || []) as Match[]);
     }
 
     setLoading(false);
@@ -112,34 +113,76 @@ export default function CricketPage() {
 
           <button
             onClick={fetchMatches}
-            className="rounded-lg bg-blue-600 px-5 py-3 font-bold hover:bg-blue-700"
+            disabled={loading}
+            className="rounded-lg bg-blue-600 px-5 py-3 font-bold hover:bg-blue-700 disabled:opacity-50"
           >
             ↻ Refresh Matches
           </button>
         </div>
 
-        {/* Live Cricket Player */}
+        {/* Live Cricket Streaming */}
         <section className="mt-8 rounded-2xl border border-red-900 bg-slate-900 p-4 sm:p-6">
           <div className="flex items-center gap-2">
             <span className="h-3 w-3 animate-pulse rounded-full bg-red-500"></span>
+
             <h2 className="text-xl font-bold text-red-400">
               LIVE CRICKET STREAMING
             </h2>
           </div>
 
-          <div className="mt-5 overflow-hidden rounded-xl border border-slate-700 bg-black">
-            <iframe
-              src="https://yonotv.pages.dev/home?src=https://yonotv.pages.dev/LINK?id=QF"
-              title="WatchNepal Live Cricket"
-              className="aspect-video w-full"
-              allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-              allowFullScreen
-            />
-          </div>
+          {loading ? (
+            <p className="mt-5 text-slate-400">
+              Loading live stream...
+            </p>
+          ) : liveMatches.length > 0 ? (
+            <div className="mt-5 space-y-8">
+              {liveMatches.map((match) => (
+                <div key={match.id}>
+                  <div className="mb-3">
+                    <h3 className="text-xl font-black">
+                      {match.team1} vs {match.team2}
+                    </h3>
 
-          <p className="mt-3 text-center text-xs text-slate-400">
-            Live stream provided by the authorized streaming source.
-          </p>
+                    <p className="mt-1 text-sm text-slate-400">
+                      {match.tournament || "Live Cricket Match"}
+                    </p>
+                  </div>
+
+                  {match.stream_url?.trim() ? (
+                    <div className="overflow-hidden rounded-xl border border-slate-700 bg-black">
+                      <iframe
+                        src={match.stream_url.trim()}
+                        title={`${match.team1} vs ${match.team2} Live Cricket`}
+                        className="aspect-video w-full"
+                        allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+                        allowFullScreen
+                      />
+                    </div>
+                  ) : (
+                    <div className="rounded-xl border border-slate-700 bg-slate-800 p-8 text-center">
+                      <p className="text-lg font-bold text-yellow-400">
+                        Stream Not Available
+                      </p>
+
+                      <p className="mt-2 text-sm text-slate-400">
+                        Live streaming will be available soon.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="mt-5 rounded-xl bg-slate-800 p-8 text-center">
+              <p className="text-lg font-bold text-slate-300">
+                No Live Match Right Now
+              </p>
+
+              <p className="mt-2 text-sm text-slate-400">
+                Please check upcoming matches.
+              </p>
+            </div>
+          )}
         </section>
 
         {/* Live Match Information */}
@@ -208,6 +251,7 @@ export default function CricketPage() {
           ) : error ? (
             <div className="rounded-xl bg-red-950 p-5 text-red-300">
               {error}
+
               <button
                 onClick={fetchMatches}
                 className="ml-3 font-bold underline"
@@ -281,7 +325,7 @@ export default function CricketPage() {
           href="/dashboard"
           className="mt-10 inline-block rounded-lg bg-blue-600 px-5 py-3 font-bold"
         >
-         ← Back to Dashboard
+          ← Back to Dashboard
         </a>
 
       </div>
