@@ -5,16 +5,29 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
 
+type Movie = {
+  id: string;
+  title: string;
+  description: string | null;
+  thumbnail_url: string | null;
+  video_url: string | null;
+  category: string | null;
+  release_year: number | null;
+};
+
 export default function AdminPage() {
   const router = useRouter();
 
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [thumbnail, setThumbnail] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
-  const [movies, setMovies] = useState<any[]>([]);
+
+  const [movies, setMovies] = useState<Movie[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
 
   async function fetchMovies() {
@@ -29,6 +42,24 @@ export default function AdminPage() {
     }
 
     setMovies(data || []);
+  }
+
+  function cancelEdit() {
+    setEditingId(null);
+    setTitle("");
+    setDescription("");
+    setThumbnail("");
+    setVideoUrl("");
+  }
+
+  function editMovie(movie: Movie) {
+    setEditingId(movie.id);
+    setTitle(movie.title || "");
+    setDescription(movie.description || "");
+    setThumbnail(movie.thumbnail_url || "");
+    setVideoUrl(movie.video_url || "");
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   async function deleteMovie(id: string) {
@@ -63,26 +94,9 @@ export default function AdminPage() {
     await fetchMovies();
   }
 
-  function editMovie(movie: any) {
-    setEditingId(movie.id);
-    setTitle(movie.title || "");
-    setDescription(movie.description || "");
-    setThumbnail(movie.thumbnail_url || "");
-    setVideoUrl(movie.video_url || "");
-
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  function cancelEdit() {
-    setEditingId(null);
-    setTitle("");
-    setDescription("");
-    setThumbnail("");
-    setVideoUrl("");
-  }
-
-  async function addMovie(e: React.FormEvent) {
+  async function addMovie(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setSaving(true);
 
     const movieData = {
       title,
@@ -109,6 +123,8 @@ export default function AdminPage() {
 
       error = result.error;
     }
+
+    setSaving(false);
 
     if (error) {
       alert(error.message);
@@ -146,9 +162,8 @@ export default function AdminPage() {
       }
 
       setEmail(data.user.email ?? "");
-      setLoading(false);
-
       await fetchMovies();
+      setLoading(false);
     }
 
     checkUser();
@@ -156,14 +171,15 @@ export default function AdminPage() {
 
   if (loading) {
     return (
-      <p className="p-10 text-white">
+      <main className="min-h-screen bg-slate-950 p-10 text-white">
         Loading Admin Panel...
-      </p>
+      </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-slate-950 p-8 text-white">
+    <main className="min-h-screen bg-slate-950 p-5 text-white sm:p-8">
+
       <h1 className="text-3xl font-black text-blue-400">
         WatchNepal Admin Panel
       </h1>
@@ -172,12 +188,15 @@ export default function AdminPage() {
         Welcome, {email}
       </p>
 
+      {/* ADD / EDIT MOVIE */}
+
       <div className="mt-10 rounded-2xl bg-slate-800 p-7">
         <h2 className="mb-6 text-2xl font-bold">
           {editingId ? "Edit Movie ✏️" : "Add New Movie 🎬"}
         </h2>
 
         <form onSubmit={addMovie} className="space-y-4">
+
           <input
             required
             value={title}
@@ -208,31 +227,46 @@ export default function AdminPage() {
             className="w-full rounded-lg bg-slate-700 p-3 text-white"
           />
 
-          <button
-            type="submit"
-            className="rounded-lg bg-blue-600 px-6 py-3 font-bold text-white"
-          >
-            {editingId ? "Update Movie" : "Add Movie"}
-          </button>
+          <div className="flex flex-wrap gap-3">
 
-          {editingId && (
             <button
-              type="button"
-              onClick={cancelEdit}
-              className="ml-3 rounded-lg bg-gray-600 px-6 py-3 font-bold"
+              type="submit"
+              disabled={saving}
+              className="rounded-lg bg-blue-600 px-6 py-3 font-bold text-white disabled:opacity-50"
             >
-              Cancel Edit
+              {saving
+                ? "Please wait..."
+                : editingId
+                ? "Update Movie"
+                : "Add Movie"}
             </button>
-          )}
+
+            {editingId && (
+              <button
+                type="button"
+                onClick={cancelEdit}
+                className="rounded-lg bg-gray-600 px-6 py-3 font-bold"
+              >
+                Cancel Edit
+              </button>
+            )}
+
+          </div>
         </form>
       </div>
 
-      <div className="mt-10 rounded-2xl bg-slate-800 p-7">
+      {/* MANAGE MOVIES */}
+
+      <section
+        id="manage-movies"
+        className="mt-10 scroll-mt-6 rounded-2xl bg-slate-800 p-7"
+      >
         <h2 className="mb-6 text-2xl font-bold">
           Manage Movies 🎬
         </h2>
 
         <div className="space-y-4">
+
           {movies.map((movie) => (
             <div
               key={movie.id}
@@ -240,12 +274,14 @@ export default function AdminPage() {
             >
               <div>
                 <h3 className="font-bold">{movie.title}</h3>
+
                 <p className="text-sm text-slate-300">
                   {movie.category} | {movie.release_year}
                 </p>
               </div>
 
               <div className="flex gap-2">
+
                 <button
                   onClick={() => editMovie(movie)}
                   className="rounded-lg bg-blue-600 px-4 py-2 font-semibold"
@@ -259,6 +295,7 @@ export default function AdminPage() {
                 >
                   Delete
                 </button>
+
               </div>
             </div>
           ))}
@@ -268,62 +305,91 @@ export default function AdminPage() {
               No movies added yet.
             </p>
           )}
+
         </div>
+      </section>
+
+      {/* PAYMENT MANAGEMENT */}
+
+      <div className="mt-8 rounded-2xl border border-yellow-500/30 bg-slate-800 p-6">
+
+        <h2 className="text-xl font-bold text-yellow-400">
+          💳 Payment Management
+        </h2>
+
+        <p className="mt-2 text-slate-300">
+          View payment requests and approve or reject subscriptions.
+        </p>
+
+        <a
+          href="/admin/payments"
+          className="mt-5 inline-block rounded-lg bg-yellow-600 px-6 py-3 font-bold text-white hover:bg-yellow-500"
+        >
+          Manage Payments →
+        </a>
+
       </div>
-<div className="mt-8 rounded-2xl border border-yellow-500/30 bg-slate-800 p-6">
-  <h2 className="text-xl font-bold text-yellow-400">
-    💳 Payment Management
-  </h2>
 
-  <p className="mt-2 text-slate-300">
-    View payment requests and approve or reject subscriptions.
-  </p>
+      {/* ADMIN NAVIGATION CARDS */}
 
-  <a
-    href="/admin/payments"
-    className="mt-5 inline-block rounded-lg bg-yellow-600 px-6 py-3 font-bold text-white hover:bg-yellow-500"
-  >
-    Manage Payments →
-  </a>
-</div>
       <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="rounded-2xl bg-blue-700 p-7">
+
+        <a
+          href="#manage-movies"
+          className="rounded-2xl bg-blue-700 p-7 transition hover:bg-blue-600"
+        >
           <div className="text-4xl">🎬</div>
+
           <h2 className="mt-4 text-xl font-bold">
             Manage Movies
           </h2>
+
           <p className="mt-2 text-blue-100">
             Add and manage movie content.
           </p>
-        </div>
+        </a>
 
-        <div className="rounded-2xl bg-cyan-700 p-7">
+        <a
+          href="/admin/entertainment"
+          className="rounded-2xl bg-cyan-700 p-7 transition hover:bg-cyan-600"
+        >
           <div className="text-4xl">📺</div>
+
           <h2 className="mt-4 text-xl font-bold">
             Entertainment
           </h2>
+
           <p className="mt-2 text-cyan-100">
             Manage entertainment videos.
           </p>
-        </div>
+        </a>
 
-        <div className="rounded-2xl bg-purple-700 p-7">
+        <a
+          href="/admin/cricket"
+          className="rounded-2xl bg-purple-700 p-7 transition hover:bg-purple-600"
+        >
           <div className="text-4xl">🏏</div>
+
           <h2 className="mt-4 text-xl font-bold">
             Live Cricket
           </h2>
+
           <p className="mt-2 text-purple-100">
             Manage authorized cricket coverage.
           </p>
-        </div>
+        </a>
+
       </div>
+
+      {/* BACK TO DASHBOARD */}
 
       <a
         href="/dashboard"
-        className="mt-10 inline-block rounded-lg bg-blue-600 px-5 py-3 font-semibold"
+        className="mt-10 inline-block rounded-lg bg-blue-600 px-5 py-3 font-semibold hover:bg-blue-700"
       >
         Back to Dashboard
       </a>
+
     </main>
   );
 }
